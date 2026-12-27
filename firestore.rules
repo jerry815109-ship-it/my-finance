@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.size() > 0;
+    }
+
+    function viewerEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isOwner(ownerUid) {
+      return signedIn() && request.auth.uid == ownerUid;
+    }
+
+    function aclDoc(ownerUid) {
+      return /databases/$(database)/documents/financeWorkspaces/$(ownerUid)/acl/$(viewerEmail());
+    }
+
+    function hasGrant(ownerUid) {
+      return signedIn() && exists(aclDoc(ownerUid));
+    }
+
+    function grantRole(ownerUid) {
+      return get(aclDoc(ownerUid)).data.role;
+    }
+
+    function canReadWorkspace(ownerUid) {
+      return isOwner(ownerUid)
+        || (hasGrant(ownerUid) && grantRole(ownerUid) in ['read', 'write']);
+    }
+
+    function canWriteWorkspace(ownerUid) {
+      return isOwner(ownerUid)
+        || (hasGrant(ownerUid) && grantRole(ownerUid) == 'write');
+    }
+
+    function validRole(role) {
+      return role in ['read', 'write'];
+    }
+
+    // 個人金融系統獨立命名空間，避免與同專案的旅遊分帳資料衝突。
+    match /financeWorkspaces/{ownerUid} {
+      allow read: if canReadWorkspace(ownerUid);
+      allow create: if isOwner(ownerUid)
+        && request.resource.data.ownerUid == ownerUid
+        && request.resource.data.ownerEmail.lower() == viewerEmail();
+      allow update: if canWriteWorkspace(ownerUid)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.ownerEmail == resource.data.ownerEmail;
+      allow delete: if isOwner(ownerUid);
+
+      match /acl/{emailId} {
+        allow read: if canReadWorkspace(ownerUid)
+          || (signedIn() && emailId == viewerEmail());
+        allow create, update: if isOwner(ownerUid)
+          && emailId == request.resource.data.email.lower()
+          && validRole(request.resource.data.role);
+        allow delete: if isOwner(ownerUid);
+      }
+
+      match /transactions/{docId} {
+        allow read: if canReadWorkspace(ownerUid);
+        allow write: if canWriteWorkspace(ownerUid);
+      }
+
+      match /stocks/{docId} {
+        allow read: if canReadWorkspace(ownerUid);
+        allow write: if canWriteWorkspace(ownerUid);
+      }
+
+      match /fxHoldings/{docId} {
+        allow read: if canReadWorkspace(ownerUid);
+        allow write: if canWriteWorkspace(ownerUid);
+      }
+
+      match /liabilities/{docId} {
+        allow read: if canReadWorkspace(ownerUid);
+        allow write: if canWriteWorkspace(ownerUid);
+      }
+    }
+
+    // 被授權者用來列出「分享給我的帳本」。
+    match /financeShares/{emailId} {
+      allow read: if signedIn() && emailId == viewerEmail();
+      allow write: if false;
+
+      match /books/{ownerUid} {
+        allow read: if signedIn() && emailId == viewerEmail();
+        allow create, update: if isOwner(ownerUid)
+          && request.resource.data.ownerUid == ownerUid
+          && validRole(request.resource.data.role);
+        allow delete: if isOwner(ownerUid);
+      }
+    }
+  }
+}

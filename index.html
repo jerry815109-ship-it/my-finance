@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>個人金融與資產管理系統</title>
+    <meta name="description" content="FinTech 期末報告：個人金融與資產管理系統" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <section id="login-view" class="login-view">
+        <div class="login-card">
+          <p class="eyebrow">FinTech 期末報告系統二</p>
+          <h1>個人金融與資產管理系統</h1>
+          <p class="muted">請使用 Google 帳號登入。未登入或未被授權的帳號無法查看任何帳本資料。</p>
+          <button id="login-btn" class="btn primary" type="button">使用 Google 登入</button>
+          <p id="login-error" class="error hidden"></p>
+        </div>
+      </section>
+
+      <section id="main-view" class="hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">My Finance</p>
+            <h1>個人金融與資產管理</h1>
+          </div>
+          <div class="topbar-actions">
+            <div id="book-switcher" class="book-switcher"></div>
+            <div class="user-chip">
+              <span id="user-label"></span>
+              <button id="logout-btn" class="btn ghost" type="button">登出</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="readonly-banner" class="readonly-banner hidden">唯讀模式：你可以查看此帳本，但無法新增、編輯或刪除。</div>
+        <div id="status-banner" class="status-banner hidden"></div>
+
+        <nav class="tabs" id="tabs">
+          <button class="tab active" data-tab="overview" type="button">總覽</button>
+          <button class="tab" data-tab="cashflow" type="button">收支</button>
+          <button class="tab" data-tab="reports" type="button">報表</button>
+          <button class="tab" data-tab="markets" type="button">股票與外幣</button>
+          <button class="tab" data-tab="installment" type="button">分期試算</button>
+          <button class="tab" data-tab="acl" type="button">權限設定</button>
+        </nav>
+
+        <main class="content">
+          <section id="tab-overview" class="panel"></section>
+          <section id="tab-cashflow" class="panel hidden"></section>
+          <section id="tab-reports" class="panel hidden"></section>
+          <section id="tab-markets" class="panel hidden"></section>
+          <section id="tab-installment" class="panel hidden"></section>
+          <section id="tab-acl" class="panel hidden"></section>
+        </main>
+      </section>
+    </div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

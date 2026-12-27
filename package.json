@@ -1,0 +1,9 @@
+{
+  "name": "my-finance",
+  "private": true,
+  "type": "module",
+  "description": "個人金融與資產管理系統（純前端，GitHub Pages）",
+  "scripts": {
+    "test": "node --test"
+  }
+}
